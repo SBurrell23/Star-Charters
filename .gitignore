@@ -1,0 +1,10 @@
+# Original supplied audio — the shipped copy lives in assets/music/
+/music/
+
+# Local working files
+/Game prompt.txt
+/.claude/
+
+# OS cruft
+Thumbs.db
+.DS_Store

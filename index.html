@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Star Charters</title>
+<meta name="description" content="Star Charters — a multiplayer space navigation game. Memorize the star lane, chart it blind, dive the wormhole." />
+<meta name="theme-color" content="#05060f" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300..800;1,300..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div id="nebula" aria-hidden="true"></div>
+<div id="scanlines" aria-hidden="true"></div>
+
+<!-- ============ AUDIO / SETTINGS LAUNCHER ============ -->
+<button id="audio-btn" class="corner-btn" title="Audio settings" aria-label="Audio settings">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+</button>
+
+<div id="audio-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel panel">
+    <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+    <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+    <h2 id="audio-modal-title" class="modal-title">Ship Systems</h2>
+    <p class="modal-sub">Audio Console</p>
+
+    <label class="slider-row">
+      <span class="slider-label">Music <em id="music-val">45%</em></span>
+      <input type="range" id="music-vol" min="0" max="100" value="45" />
+    </label>
+
+    <label class="slider-row">
+      <span class="slider-label">Effects <em id="fx-val">70%</em></span>
+      <input type="range" id="fx-vol" min="0" max="100" value="70" />
+    </label>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="test-fx">Test Signal</button>
+      <button class="btn" data-close-modal>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<section id="screen-home" class="screen active">
+  <div class="home-wrap">
+    <header class="title-block">
+      <div class="title-kicker">Deep Space Navigation Trials</div>
+      <h1 class="game-title">STAR CHARTERS</h1>
+      <div class="title-rule"><span></span><i>&#9670;</i><span></span></div>
+      <p class="tagline">Memorize the lane. Fly it blind. Hit the wormhole.</p>
+    </header>
+
+    <div class="home-panels">
+      <div class="panel home-panel">
+        <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+        <h3 class="panel-h">Pilot Registration</h3>
+        <label class="field">
+          <span class="field-label">Callsign</span>
+          <input type="text" id="name-input" maxlength="14" placeholder="NOVA" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="color-picker" id="color-picker" role="radiogroup" aria-label="Ship color"></div>
+      </div>
+
+      <div class="panel home-panel">
+        <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+        <h3 class="panel-h">Launch Options</h3>
+        <button class="btn btn-primary btn-block" id="host-btn">
+          <span class="btn-glyph">&#9672;</span> Host a Voyage
+        </button>
+        <div class="or-rule"><span></span><i>OR</i><span></span></div>
+        <div class="join-row">
+          <input type="text" id="code-input" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" />
+          <button class="btn" id="join-btn">Join</button>
+        </div>
+        <p class="hint" id="home-status">Up to 6 pilots per voyage.</p>
+      </div>
+    </div>
+
+    <footer class="home-foot">
+      <span>Chart a course from your home star, through the void, into the wormhole.</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ============ LOBBY ============ -->
+<section id="screen-lobby" class="screen">
+  <div class="lobby-wrap">
+    <header class="lobby-head">
+      <h2 class="screen-title">Staging Dock</h2>
+      <button class="code-chip" id="code-chip" title="Click to copy invite code">
+        <span class="code-chip-label">Voyage Code</span>
+        <span class="code-chip-value" id="lobby-code">-----</span>
+        <span class="code-chip-hint" id="code-chip-hint">click to copy</span>
+      </button>
+    </header>
+
+    <div class="lobby-grid">
+      <div class="panel lobby-panel">
+        <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+        <h3 class="panel-h">Crew Manifest <em id="crew-count">1 / 6</em></h3>
+        <ul class="crew-list" id="crew-list"></ul>
+      </div>
+
+      <div class="panel lobby-panel">
+        <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+        <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+        <h3 class="panel-h">Flight Plan <em id="settings-lock"></em></h3>
+        <div class="settings-list" id="settings-list">
+
+          <div class="setting">
+            <span class="setting-name">Rounds</span>
+            <div class="stepper" data-setting="rounds">
+              <button class="step-btn" data-delta="-1" aria-label="fewer rounds">&#8722;</button>
+              <span class="step-val" id="val-rounds">5</span>
+              <button class="step-btn" data-delta="1" aria-label="more rounds">+</button>
+            </div>
+          </div>
+
+          <div class="setting">
+            <span class="setting-name">Chart Time <small>seconds to fly</small></span>
+            <div class="stepper" data-setting="chartTime">
+              <button class="step-btn" data-delta="-1">&#8722;</button>
+              <span class="step-val" id="val-chartTime">10</span>
+              <button class="step-btn" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <div class="setting">
+            <span class="setting-name">Study Time <small>seconds to memorize</small></span>
+            <div class="stepper" data-setting="studyTime">
+              <button class="step-btn" data-delta="-1">&#8722;</button>
+              <span class="step-val" id="val-studyTime">5</span>
+              <button class="step-btn" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <div class="setting">
+            <span class="setting-name">Lane Width <small>pixels</small></span>
+            <div class="stepper" data-setting="pathWidth">
+              <button class="step-btn" data-delta="-2">&#8722;</button>
+              <span class="step-val" id="val-pathWidth">10</span>
+              <button class="step-btn" data-delta="2">+</button>
+            </div>
+          </div>
+
+          <div class="setting setting-wide">
+            <span class="setting-name">Difficulty</span>
+            <div class="seg" id="difficulty-seg" role="radiogroup" aria-label="Difficulty">
+              <button class="seg-btn" data-diff="0">Cadet</button>
+              <button class="seg-btn" data-diff="1">Pilot</button>
+              <button class="seg-btn" data-diff="2">Navigator</button>
+              <button class="seg-btn" data-diff="3">Voidwalker</button>
+            </div>
+          </div>
+
+        </div>
+        <div class="lobby-actions">
+          <button class="btn btn-primary btn-block" id="start-btn">Begin Voyage</button>
+          <button class="btn btn-ghost btn-block" id="leave-btn">Abandon Dock</button>
+        </div>
+        <p class="hint" id="lobby-status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="screen-game" class="screen">
+  <div class="game-stage" id="game-stage">
+    <canvas id="game-canvas"></canvas>
+
+    <div class="hud hud-top">
+      <div class="hud-left">
+        <span class="hud-round" id="hud-round">Leg 1 / 5</span>
+      </div>
+      <div class="hud-center">
+        <div class="phase-pill" id="phase-pill">Standby</div>
+      </div>
+      <div class="hud-right">
+        <div class="timer-ring">
+          <svg viewBox="0 0 44 44" width="44" height="44">
+            <circle cx="22" cy="22" r="19" class="ring-bg"/>
+            <circle cx="22" cy="22" r="19" class="ring-fg" id="timer-ring-fg"/>
+          </svg>
+          <span class="timer-num" id="timer-num">&#8211;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud hud-bottom">
+      <div class="pilot-strip" id="pilot-strip"></div>
+    </div>
+
+    <div class="stage-overlay" id="stage-overlay">
+      <div class="overlay-inner">
+        <div class="overlay-kicker" id="overlay-kicker"></div>
+        <div class="overlay-title" id="overlay-title"></div>
+        <div class="overlay-sub" id="overlay-sub"></div>
+      </div>
+    </div>
+
+    <div class="results-panel hidden" id="results-panel">
+      <h3 class="results-h" id="results-h">Leg Report</h3>
+      <ul class="results-list" id="results-list"></ul>
+      <button class="btn btn-primary" id="next-btn">Next Leg</button>
+      <p class="hint" id="next-hint"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL ============ -->
+<section id="screen-final" class="screen">
+  <div class="final-wrap">
+    <div class="trophy" id="trophy">&#10022;</div>
+    <div class="final-kicker">Voyage Complete</div>
+    <h2 class="final-winner" id="final-winner">&#8212;</h2>
+    <div class="panel final-panel">
+      <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+      <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+      <ul class="final-list" id="final-list"></ul>
+    </div>
+    <div class="final-actions">
+      <button class="btn btn-primary" id="again-btn">Chart Again</button>
+      <button class="btn btn-ghost" id="home-btn">Return to Dock</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<audio id="bgm" loop preload="auto" src="assets/music/new-planets.mp3"></audio>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
